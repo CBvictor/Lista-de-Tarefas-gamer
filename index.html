@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Missions ⚔️</title>
+
+  <!-- Google Fonts: Orbitron (gamer) + Exo 2 (corpo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       PARTÍCULAS DE FUNDO (decorativas)
+  ══════════════════════════════════════ -->
+  <div class="bg-particles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CABEÇALHO / HUD DO JOGADOR
+  ══════════════════════════════════════ -->
+  <header class="hud">
+    <div class="hud__brand">
+      <span class="hud__icon">⚔️</span>
+      <h1 class="hud__title">Daily<span class="accent">Missions</span></h1>
+    </div>
+
+    <!-- Painel de pontos (HP / XP bar) -->
+    <div class="hud__score-panel">
+      <div class="hud__score-labels">
+        <span class="hud__score-text">PONTOS DE HONRA</span>
+        <span class="hud__score-value" id="scoreValue">10 / 10</span>
+      </div>
+      <div class="hud__bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10" aria-label="Pontuação">
+        <div class="hud__bar-fill" id="scoreBar"></div>
+        <!-- marcadores de segmentos (estilo HP de RPG) -->
+        <div class="hud__bar-segments">
+          <span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <!-- Rank / status do jogador -->
+      <p class="hud__rank" id="rankMessage">🏆 Rank S — Herói Lendário</p>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════
+       BANNER DE PENALIDADE (oculto por padrão)
+  ══════════════════════════════════════ -->
+  <div class="penalty-banner" id="penaltyBanner" aria-live="assertive" hidden>
+    <span class="penalty-banner__icon">☠️</span>
+    <div class="penalty-banner__text">
+      <strong>PENALIDADE ATIVADA!</strong>
+      <p id="penaltyText"></p>
+    </div>
+    <button class="penalty-banner__close" id="penaltyClose" aria-label="Fechar penalidade">✕</button>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       CONTEÚDO PRINCIPAL
+  ══════════════════════════════════════ -->
+  <main class="main-container">
+
+    <!-- Formulário: adicionar missão -->
+    <section class="add-mission" aria-label="Adicionar missão">
+      <h2 class="section-title">➕ Nova Missão</h2>
+      <div class="add-mission__form">
+        <input
+          type="text"
+          id="taskInput"
+          class="add-mission__input"
+          placeholder="Ex: Estudar JavaScript por 1h..."
+          maxlength="120"
+          autocomplete="off"
+          aria-label="Descrição da missão"
+        />
+        <button class="btn btn--primary" id="addBtn" aria-label="Adicionar missão">
+          <span>ADICIONAR</span>
+          <span class="btn__glow"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Filtros + limpar tudo -->
+    <section class="controls" aria-label="Controles">
+      <div class="controls__filters" role="group" aria-label="Filtrar missões">
+        <button class="filter-btn active" data-filter="all">Todas</button>
+        <button class="filter-btn" data-filter="pending">Pendentes</button>
+        <button class="filter-btn" data-filter="done">Concluídas</button>
+        <button class="filter-btn" data-filter="failed">Esquecidas</button>
+      </div>
+      <button class="btn btn--danger btn--sm" id="clearAllBtn" aria-label="Limpar todas as missões">
+        🗑️ Limpar Tudo
+      </button>
+    </section>
+
+    <!-- Estatísticas rápidas -->
+    <section class="stats" aria-label="Estatísticas">
+      <div class="stat-card">
+        <span class="stat-card__value" id="statTotal">0</span>
+        <span class="stat-card__label">Total</span>
+      </div>
+      <div class="stat-card stat-card--done">
+        <span class="stat-card__value" id="statDone">0</span>
+        <span class="stat-card__label">Concluídas</span>
+      </div>
+      <div class="stat-card stat-card--failed">
+        <span class="stat-card__value" id="statFailed">0</span>
+        <span class="stat-card__label">Esquecidas</span>
+      </div>
+      <div class="stat-card stat-card--pending">
+        <span class="stat-card__value" id="statPending">0</span>
+        <span class="stat-card__label">Pendentes</span>
+      </div>
+    </section>
+
+    <!-- Lista de missões -->
+    <section class="mission-list" aria-label="Lista de missões">
+      <ul id="taskList" class="task-list" aria-live="polite" aria-label="Missões"></ul>
+
+      <!-- Estado vazio -->
+      <div class="empty-state" id="emptyState" hidden>
+        <span class="empty-state__icon">🎮</span>
+        <p>Nenhuma missão encontrada.</p>
+        <p class="empty-state__sub">Adicione uma nova tarefa e comece sua jornada!</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════════
+       MODAL DE CONFIRMAÇÃO (limpar tudo)
+  ══════════════════════════════════════ -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal">
+      <h3 class="modal__title" id="modalTitle">⚠️ Confirmar ação</h3>
+      <p class="modal__body">Isso vai apagar <strong>todas as missões</strong> e resetar seus pontos. Tem certeza?</p>
+      <div class="modal__actions">
+        <button class="btn btn--ghost" id="modalCancel">Cancelar</button>
+        <button class="btn btn--danger" id="modalConfirm">Sim, limpar tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       RODAPÉ
+  ══════════════════════════════════════ -->
+  <footer class="footer">
+    <p>Daily Missions &copy; 2025 — Feito com ☕ e muito JavaScript puro</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
